@@ -15,7 +15,7 @@ on:
           - unitarios
           - e2e
 
-       navegador:
+      navegador:
          description: 'Navegador do E2E'
          required: true
          type: choice
