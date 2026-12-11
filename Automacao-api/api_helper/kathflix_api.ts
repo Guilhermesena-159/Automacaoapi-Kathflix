@@ -1,0 +1,47 @@
+import { ApiBase, json } from "./common_api";
+
+export const BASE_URL = 'http://localhost:3000'
+export const ADMIN = {email: 'admin@kathflix.com', password: 'admin123'}
+
+export class KathflixApi extends ApiBase {
+    constructor(baseUrl: string = BASE_URL) {
+        super(baseUrl)
+    }
+
+    // ---- Autenticação----
+    async login(email: string, password: string): Promise<string> {
+        const r = await this.post<{token: string}>('/api/auth/login', {email,password})
+        this.token = r.token
+        return r.token
+    }
+
+    loginAdmin() {
+        return this.login(ADMIN.email, ADMIN.password)
+    }
+
+    //----SETUP/TEARDOWN----
+    resetBanco() {
+        return this.post('/api/test/reset')
+    }
+
+    //CRIA UM USUÁRIO COMUM E DEVOLVE UM EMAIL, O EMAIL COMEÇA COM UM PREFIXO PARA O CLEANUP ACHAR DEPOIS.
+    async criarUsuario(prefixo: string, password: string, extra: json = {}): Promise<string> {
+        const email = `${prefixo}user@kathflix.com`
+        await this.post('/api/test/seed', {
+            users: [{
+                name: 'Usuário Automacao',
+                email,
+                password,
+                role: 'user',
+                ...extra
+            }]
+        })
+        return email
+    }
+
+    //REMOVE USUÁRIOS QUE COMEÇAM COM O PREFIXO.
+    limparPorPrefixo(prefixo: string) {
+        return this.delete('/api/test/cleanup', {prefix: prefixo})
+    }
+
+}
