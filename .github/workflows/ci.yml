@@ -20,10 +20,10 @@ on:
          required: true
          type: choice
          options: 
-           -todos
-           -chromium
-           -firefox
-           -webkit
+          - todos
+          - chromium
+          - firefox
+          - webkit
 jobs:
   unit:
     name: Testes unitários
